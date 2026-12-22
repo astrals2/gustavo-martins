@@ -1,0 +1,140 @@
+---
+import { existsSync } from 'node:fs';
+import Layout from '../layouts/Layout.astro';
+import Projects from './Projects.astro';
+import Tools from './Tools.astro';
+import { ui } from '../data/i18n';
+import { profile, skills, timeline, type Lang } from '../data/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const cv = existsSync(`public${profile.cv[lang]}`) ? profile.cv[lang] : null;
+const other = lang === 'pt' ? '/en/' : '/';
+const anchors = [['projetos', t.nav.projects], ['ia', t.nav.ai], ['habilidades', t.nav.skills], ['trajetoria', t.nav.path], ['contato', t.nav.contact]];
+const blank = { target: '_blank', rel: 'noopener' };
+---
+<Layout lang={lang}>
+  <a href="#conteudo" class="btn btn-primary sr-only focus:not-sr-only focus:!fixed focus:left-3 focus:top-3 focus:z-50">{t.skip}</a>
+
+  <header class="z-30 border-b border-line bg-bg md:sticky md:top-0">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-4 py-2">
+      <a href="#conteudo" class="font-display text-lg font-bold">{profile.name}</a>
+      <nav class="order-last w-full overflow-x-auto md:order-none md:w-auto" aria-label={t.nav.projects}>
+        <ul class="flex gap-5 py-1 text-sm">
+          {anchors.map(([id, label]) => <li><a class="inline-block py-2 text-muted hover:text-ink" href={`#${id}`}>{label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="flex gap-2">
+        <a class="btn btn-small" href={other} hreflang={lang === 'pt' ? 'en' : 'pt-BR'} aria-label={`${t.langButton}: ${t.langLabel}`}>{t.langButton}</a>
+        <button type="button" class="btn btn-small" data-theme-toggle aria-label={t.theme}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></svg>
+        </button>
+        <button type="button" class="btn btn-small" data-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K">
+          <svg class="sm:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>
+          <span class="sr-only sm:not-sr-only">{t.palette}</span><kbd class="label hidden sm:inline">Ctrl K</kbd></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <section class="wrap py-12 md:py-20" aria-labelledby="hero-title">
+      <p class="badge">{t.badge}</p>
+      <h1 id="hero-title" class="mt-6">{profile.name}</h1>
+      <div class="mt-6 grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-16">
+        <div>
+          <p class="font-display text-2xl font-medium leading-snug tracking-tight md:text-3xl">{t.headline}</p>
+          <p class="mt-4 max-w-xl text-muted">{t.intro}</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a class="btn btn-primary" href="#projetos">{t.seeProjects}</a>
+            {cv
+              ? <a class="btn" href={cv} download>{t.cv}</a>
+              : <span class="btn" role="link" aria-disabled="true">{t.cvSoon}</span>}
+          </div>
+        </div>
+        <dl class="self-end border-t border-line">
+          {t.facts.map(([term, value]) => (
+            <div class="flex justify-between gap-4 border-b border-line py-3 text-sm"><dt class="text-muted">{term}</dt><dd class="text-right">{value}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <Projects lang={lang} />
+
+    <section id="ia" class="section" aria-labelledby="ia-title">
+      <div class="wrap grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+        <div data-reveal>
+          <h2 id="ia-title">{t.aiTitle}</h2>
+          <p class="mt-4 text-muted">{t.aiLead}</p>
+        </div>
+        <ol data-reveal>
+          {t.aiSteps.map(([title, text], i) => (
+            <li class="grid grid-cols-[3rem_1fr] border-t border-line py-5">
+              <span class="font-mono text-accent" aria-hidden="true">{i + 1}</span>
+              <div><h3 class="!text-xl">{title}</h3><p class="mt-1 text-muted">{text}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="habilidades" class="section" aria-labelledby="skills-title">
+      <div class="wrap">
+        <h2 id="skills-title">{t.skillsTitle}</h2>
+        <p class="mt-3 text-muted">{t.skillsLead}</p>
+        <dl class="mt-10">
+          {skills.map((s) => (
+            <div class="grid gap-3 border-t border-line py-6 md:grid-cols-[16rem_1fr]" data-reveal>
+              <dt class="font-display text-xl font-bold">{s.group[lang]}</dt>
+              <dd><ul class="tags">{s.items.map((i) => <li class="!text-sm !text-ink">{typeof i === 'string' ? i : i[lang]}</li>)}</ul></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section id="trajetoria" class="section" aria-labelledby="path-title">
+      <div class="wrap">
+        <h2 id="path-title">{t.pathTitle}</h2>
+        <ol class="mt-10">
+          {timeline.map((item) => (
+            <li class="grid gap-x-6 border-t border-line py-5 md:grid-cols-[16rem_1fr]" data-reveal>
+              <span class="label">{item.date?.[lang]}</span>
+              <div><h3 class="!text-xl">{item.title[lang]}</h3><p class="text-muted">{item.detail[lang]}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="contato" class="section" aria-labelledby="contact-title">
+      <div class="wrap">
+        <h2 id="contact-title">{t.contactTitle}</h2>
+        <p class="mt-4 max-w-xl text-muted">{t.contactLead}</p>
+        <p class="mt-8 break-all font-display text-2xl font-bold md:text-4xl"><a class="link" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="btn btn-primary" href={`mailto:${profile.email}`}>{t.email}</a>
+          <button type="button" class="btn" data-copy={profile.email}>{t.copy}</button>
+          <a class="btn" href={profile.linkedin} {...blank}>LinkedIn</a>
+          <a class="btn" href={profile.github} {...blank}>GitHub</a>
+          {cv
+            ? <a class="btn" href={cv} download>{t.cv}</a>
+            : <span class="btn" role="link" aria-disabled="true">{t.cvSoon}</span>}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line py-8">
+    <div class="wrap flex flex-wrap items-center justify-between gap-4 text-sm text-muted">
+      <span>{profile.name} · {profile.location}</span>
+      <button type="button" class="btn btn-small font-mono" data-terminal aria-haspopup="dialog">&gt;_ {t.terminal}</button>
+    </div>
+  </footer>
+
+  <Tools lang={lang} cv={cv} />
+</Layout>
+<script>
+  import '../scripts/main';
+</script>

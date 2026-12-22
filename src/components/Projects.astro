@@ -1,0 +1,108 @@
+---
+import Media from './Media.astro';
+import ProjectActions from './ProjectActions.astro';
+import { ui } from '../data/i18n';
+import { projects, type Lang } from '../data/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const [feature, ...rest] = projects;
+---
+<section id="projetos" class="section" aria-labelledby="projetos-title">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 id="projetos-title">{t.projects}</h2>
+      <div class="flex flex-wrap gap-2" role="group" aria-label={t.filterLabel}>
+        {Object.entries(t.filters).map(([key, label]) => (
+          <button type="button" class="btn btn-small" data-filter={key} aria-pressed={key === 'all' ? 'true' : 'false'}>{label}</button>
+        ))}
+      </div>
+    </div>
+    <p class="sr-only" role="status" id="filter-status" data-suffix={t.shown}></p>
+
+    <article class="mt-10" data-areas={feature.areas.join(' ')}>
+      <button type="button" class="zoom" data-open={feature.slug} aria-haspopup="dialog">
+        <span class="sr-only">{`${t.details}: ${feature.name}`}</span>
+        <Media item={feature.media[0]} lang={lang} priority sizes="(min-width: 1280px) 76rem, 100vw" />
+      </button>
+      <div class="mt-8 grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-16">
+        <div class="grid content-start gap-5">
+          <div>
+            {feature.subtitle && <p class="label">{feature.subtitle[lang]}</p>}
+            <h3 class="!text-5xl">{feature.name}</h3>
+          </div>
+          <p class="text-lg">{feature.what[lang]}</p>
+          <ProjectActions project={feature} lang={lang} />
+          <p class="label">{feature.platforms}</p>
+        </div>
+        <dl class="grid content-start gap-6">
+          <div><dt class="label">{t.problem}</dt><dd>{feature.problem[lang]}</dd></div>
+          <div><dt class="label">{t.did}</dt><dd>{feature.did[lang]}</dd></div>
+          {feature.solved && (
+            <div>
+              <dt class="label">{t.solved}</dt>
+              <dd><ul>{feature.solved.map((s) => <li class="border-l-2 border-accent pl-3 mt-2">{s[lang]}</li>)}</ul></dd>
+            </div>
+          )}
+          <div><dt class="sr-only">Stack</dt><dd><ul class="tags">{feature.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+        </dl>
+      </div>
+    </article>
+
+    <div class="mt-20 grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+      {rest.map((p) => (
+        <article class="flex flex-col gap-4 md:max-lg:last:odd:col-span-2" data-areas={p.areas.join(' ')} data-reveal>
+          <button type="button" class="zoom" data-open={p.slug} aria-haspopup="dialog">
+            <span class="sr-only">{`${t.details}: ${p.name}`}</span>
+            <Media item={p.media[0]} lang={lang} />
+          </button>
+          <div class="flex flex-wrap items-baseline gap-x-3">
+            <h3>{p.name}</h3>
+            {p.subtitle && <span class="label">{p.subtitle[lang]}</span>}
+          </div>
+          <p>{p.what[lang]}</p>
+          <dl class="grid gap-3 text-[0.9375rem]">
+            <div><dt class="label">{t.problem}</dt><dd>{p.problem[lang]}</dd></div>
+            <div><dt class="label">{t.did}</dt><dd>{p.did[lang]}</dd></div>
+          </dl>
+          <ul class="tags">{p.stack.map((s) => <li>{s}</li>)}</ul>
+          <div class="mt-auto pt-1"><ProjectActions project={p} lang={lang} /></div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{projects.map((p) => (
+  <dialog id={`p-${p.slug}`} aria-labelledby={`t-${p.slug}`} data-project>
+    <div class="dialog-head">
+      <h2 id={`t-${p.slug}`} class="!text-2xl">{p.name}</h2>
+      <button type="button" class="btn btn-small" data-close>{t.close}</button>
+    </div>
+    <div class="grid gap-6 p-5">
+      <p>{p.what[lang]}</p>
+      <ProjectActions project={p} lang={lang} details={false} />
+      {p.playable && p.demo && (
+        <div class="grid gap-2">
+          <div data-stage></div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" class="btn btn-primary" data-play={p.demo} data-title={p.name}>{t.play}</button>
+            <p class="label">{t.playHint}</p>
+          </div>
+        </div>
+      )}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {p.media.map((item, i) => <div class={i === 0 ? 'sm:col-span-2' : ''}><Media item={item} lang={lang} sizes="(min-width: 960px) 54rem, 100vw" /></div>)}
+      </div>
+      {p.features && (
+        <div>
+          <p class="label">{t.features}</p>
+          <ul class="list-disc pl-5 marker:text-accent">{p.features.map((f) => <li>{f[lang]}</li>)}</ul>
+        </div>
+      )}
+      {p.platforms && <p class="label">{t.platforms}: {p.platforms}</p>}
+      <ul class="tags">{p.stack.map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </dialog>
+))}

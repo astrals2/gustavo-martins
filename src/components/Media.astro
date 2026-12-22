@@ -1,0 +1,29 @@
+---
+import { getImage, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { ui } from '../data/i18n';
+import type { Lang, Media } from '../data/projects';
+
+interface Props { item: Media; lang: Lang; priority?: boolean; sizes?: string }
+const { item, lang, priority = false, sizes = '(min-width: 768px) 36rem, 100vw' } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/**/*.{png,jpg,jpeg,webp,gif}', { eager: true });
+const find = (file: string) => {
+  const found = files[`../assets/shots/${file}`]?.default;
+  if (!found) throw new Error(`Imagem não encontrada em src/assets/shots/: ${file}`);
+  return found;
+};
+const image = item.type === 'image' ? find(item.file) : undefined;
+const poster = item.type === 'video' ? (await getImage({ src: find(item.poster), width: 960, format: 'webp' })).src : undefined;
+---
+{item.type === 'image' && image && (
+  <Image
+    src={image} alt={item.alt[lang]} class="shot" sizes={sizes} widths={[400, 660, 840, 1100, image.width]} format="webp" quality={72}
+    loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'}
+  />
+)}
+{item.type === 'video' && (
+  <video class="shot" src={item.src} poster={poster} controls muted loop playsinline preload="none" aria-label={item.alt[lang]}></video>
+)}
+{item.type === 'placeholder' && (
+  <div class="slot"><strong>{ui[lang].placeholder}</strong><span>{item.label[lang]}</span></div>
+)}

@@ -1,0 +1,47 @@
+---
+import { ui } from '../data/i18n';
+import { profile, projects, type Lang } from '../data/projects';
+
+interface Props { lang: Lang; cv: string | null }
+const { lang, cv } = Astro.props;
+const t = ui[lang];
+const commands = [
+  ...projects.map((p) => ({ label: `${t.details}: ${p.name}`, attrs: { 'data-open': p.slug } })),
+  ...(Object.entries(t.nav).map(([key, label]) => ({ label, attrs: { 'data-goto': { projects: 'projetos', ai: 'ia', skills: 'habilidades', path: 'trajetoria', contact: 'contato' }[key] } }))),
+  { label: t.theme, attrs: { 'data-theme-toggle': true } },
+  { label: t.langLabel, attrs: { 'data-goto-url': lang === 'pt' ? '/en/' : '/' } },
+  { label: t.copy, attrs: { 'data-copy': profile.email } },
+  { label: t.terminal, attrs: { 'data-terminal': true } },
+  ...(cv ? [{ label: t.cv, attrs: { 'data-download': cv } }] : []),
+  { label: 'GitHub', attrs: { 'data-goto-url': profile.github } },
+  { label: 'LinkedIn', attrs: { 'data-goto-url': profile.linkedin } },
+];
+const context = { lang, cv, email: profile.email, linkedin: profile.linkedin, github: profile.github, projects: projects.map(({ slug, name }) => ({ slug, name })) };
+---
+<dialog id="palette" class="narrow" aria-label={t.paletteTitle}>
+  <div class="dialog-head">
+    <input class="field" id="palette-search" type="search" autocomplete="off" aria-label={t.paletteSearch} placeholder={t.paletteSearch} />
+    <button type="button" class="btn btn-small" data-close>{t.close}</button>
+  </div>
+  <ul class="p-2" id="palette-list">
+    {commands.map((c) => <li><button type="button" class="w-full rounded-sm px-3 py-2 text-left hover:bg-bg focus-visible:bg-bg" data-command {...c.attrs}>{c.label}</button></li>)}
+  </ul>
+  <p class="label px-5 pb-4" id="palette-empty" role="status" data-text={t.paletteEmpty}></p>
+</dialog>
+
+<dialog id="terminal" class="narrow" aria-labelledby="terminal-title">
+  <div class="dialog-head">
+    <h2 id="terminal-title" class="!text-xl">{t.terminalTitle}</h2>
+    <button type="button" class="btn btn-small" data-close>{t.close}</button>
+  </div>
+  <div class="grid gap-3 p-4 font-mono text-sm">
+    <div id="terminal-log" role="log" class="h-64 overflow-y-auto whitespace-pre-wrap break-all" tabindex="0" aria-label={t.terminalTitle}><div>{t.terminalHello}</div></div>
+    <form id="terminal-form" class="flex items-center gap-2">
+      <span aria-hidden="true" class="text-accent">$</span>
+      <input class="field" id="terminal-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label={t.terminalInput} />
+    </form>
+  </div>
+</dialog>
+
+<p class="toast" role="status" id="toast" data-konami={t.konami} data-copied={t.copied}></p>
+<script type="application/json" id="context" is:inline set:html={JSON.stringify(context)} />

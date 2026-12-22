@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ui } from '../data/i18n';
+const t = ui.pt;
+---
+<Layout lang="pt" title={`404 · ${t.notFound}`} description={t.notFound} noindex>
+  <main class="wrap grid min-h-dvh content-center gap-6">
+    <h1>404</h1>
+    <p>{t.notFound} <span lang="en">{ui.en.notFound}</span></p>
+    <p><a class="btn btn-primary" href="/">{t.back}</a></p>
+  </main>
+</Layout>

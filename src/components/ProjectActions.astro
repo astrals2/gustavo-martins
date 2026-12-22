@@ -1,0 +1,14 @@
+---
+import { ui } from '../data/i18n';
+import type { Lang, Project } from '../data/projects';
+
+interface Props { project: Project; lang: Lang; details?: boolean }
+const { project: p, lang, details = true } = Astro.props;
+const t = ui[lang];
+const blank = { target: '_blank', rel: 'noopener' };
+---
+<div class="flex flex-wrap gap-2">
+  {p.demo && <a class="btn btn-small btn-primary" href={p.demo} {...blank} aria-label={`${t.demo}: ${p.name} (${t.newTab})`}>{t.demo}</a>}
+  {p.code && <a class="btn btn-small" href={p.code} {...blank} aria-label={`${t.code}: ${p.name} (${t.newTab})`}>{t.code}</a>}
+  {details && <button type="button" class="btn btn-small" data-open={p.slug} aria-haspopup="dialog" aria-label={`${t.details}: ${p.name}`}>{t.details}</button>}
+</div>
